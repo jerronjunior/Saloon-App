@@ -7,6 +7,10 @@ import '../../../core/widgets/luxury_3d_widgets.dart';
 import '../../../data/models/salon_models.dart';
 import '../../../shared/providers/app_providers.dart';
 
+final _beauticiansListProvider = FutureProvider<List<BeauticianProfile>>(
+  (ref) => ref.watch(beauticianRepositoryProvider).getBeauticians(),
+);
+
 class BeauticiansScreen extends ConsumerWidget {
   const BeauticiansScreen({super.key});
 
@@ -19,15 +23,16 @@ class BeauticiansScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Our Beauticians')),
       body: DarkLuxuryCanvas(
         child: SafeArea(
-          child: FutureBuilder<List<BeauticianProfile>>(
-            future: ref.read(beauticianRepositoryProvider).getBeauticians(),
-            builder: (context, snap) {
-              if (!snap.hasData) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.primaryPurple),
-                );
-              }
-              final beauticians = snap.data!;
+          child: ref.watch(_beauticiansListProvider).when(
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: AppColors.primaryPurple),
+            ),
+            error: (e, _) => EmptyStateView(
+              icon: Icons.error_outline,
+              title: 'Unable to load beauticians',
+              subtitle: e.toString(),
+            ),
+            data: (beauticians) {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
                 children: [

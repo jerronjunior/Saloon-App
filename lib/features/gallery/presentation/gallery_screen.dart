@@ -7,6 +7,10 @@ import '../../../core/widgets/luxury_3d_widgets.dart';
 import '../../../data/models/salon_models.dart';
 import '../../../shared/providers/app_providers.dart';
 
+final _galleryByCategoryProvider = FutureProvider.family<List<GalleryPhoto>, String>(
+  (ref, category) => ref.watch(galleryRepositoryProvider).getGalleryPhotos(category: category),
+);
+
 class GalleryScreen extends ConsumerStatefulWidget {
   const GalleryScreen({super.key});
 
@@ -76,16 +80,16 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: FutureBuilder<List<GalleryPhoto>>(
-                  future:
-                      ref.read(galleryRepositoryProvider).getGalleryPhotos(category: _selectedCat),
-                  builder: (context, snap) {
-                    if (!snap.hasData) {
-                      return const Center(
-                        child: CircularProgressIndicator(color: AppColors.primaryPurple),
-                      );
-                    }
-                    final photos = snap.data!;
+                child: ref.watch(_galleryByCategoryProvider(_selectedCat)).when(
+                  loading: () => const Center(
+                    child: CircularProgressIndicator(color: AppColors.primaryPurple),
+                  ),
+                  error: (e, _) => EmptyStateView(
+                    icon: Icons.error_outline,
+                    title: 'Gallery unavailable',
+                    subtitle: e.toString(),
+                  ),
+                  data: (photos) {
                     final leftCol = <GalleryPhoto>[];
                     final rightCol = <GalleryPhoto>[];
                     for (int i = 0; i < photos.length; i++) {

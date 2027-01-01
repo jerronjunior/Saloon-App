@@ -41,7 +41,7 @@ class LuxuryMainShell extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: GlassPanel(
             borderRadius: 26,
-            blur: 20,
+            blur: 10,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             tint: isDark
                 ? const Color(0xCC121833)

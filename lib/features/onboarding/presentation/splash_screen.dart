@@ -24,7 +24,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   void initState() {
     super.initState();
     _ringCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
-    _navTimer = Timer(const Duration(milliseconds: 2200), () {
+    _navTimer = Timer(const Duration(milliseconds: 700), () {
       if (!mounted) return;
       final auth = ref.read(authProvider);
       if (auth.isAuthenticated) {

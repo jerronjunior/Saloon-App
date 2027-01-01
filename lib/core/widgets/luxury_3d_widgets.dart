@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shimmer/shimmer.dart';
 import '../animations/luxury_animations.dart';
 import '../theme/app_colors.dart';
 
@@ -148,7 +147,7 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(14),
     this.borderRadius = 20,
-    this.blur = 20,
+    this.blur = 10,
     this.tint,
     this.borderColor,
   });
@@ -207,10 +206,16 @@ class SalonNetworkImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      placeholder: (_, __) => Shimmer.fromColors(
-        baseColor: isDark ? AppColors.cardBackground : AppColors.lightBorder,
-        highlightColor: isDark ? AppColors.elevatedSurface : AppColors.lightSurface,
-        child: Container(width: width, height: height, color: Colors.white),
+      memCacheWidth: 640,
+      maxWidthDiskCache: 800,
+      fadeInDuration: const Duration(milliseconds: 180),
+      placeholder: (_, __) => Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          gradient: isDark ? AppColors.cardGradient : null,
+          color: isDark ? null : AppColors.lightBorder,
+        ),
       ),
       errorWidget: (_, __, ___) => Container(
         width: width,

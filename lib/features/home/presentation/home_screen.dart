@@ -10,11 +10,17 @@ import '../../../core/widgets/luxury_3d_widgets.dart';
 import '../../../data/models/salon_models.dart';
 import '../../../shared/providers/app_providers.dart';
 
-final _homeCatalogProvider = FutureProvider.autoDispose((ref) async {
-  final services = await ref.read(serviceRepositoryProvider).getServices();
-  final promos = await ref.read(serviceRepositoryProvider).getPromotions();
-  final beauticians = await ref.read(beauticianRepositoryProvider).getBeauticians();
-  return (services: services, promos: promos, beauticians: beauticians);
+final _homeCatalogProvider = FutureProvider((ref) async {
+  final results = await Future.wait([
+    ref.read(serviceRepositoryProvider).getServices(),
+    ref.read(serviceRepositoryProvider).getPromotions(),
+    ref.read(beauticianRepositoryProvider).getBeauticians(),
+  ]);
+  return (
+    services: results[0] as List<SalonService>,
+    promos: results[1] as List<PromotionBanner>,
+    beauticians: results[2] as List<BeauticianProfile>,
+  );
 });
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -27,13 +33,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _scrollCtrl = ScrollController();
   final _promoCtrl = PageController(viewportFraction: 0.92);
-  double _scrollOffset = 0;
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0);
 
   @override
   void initState() {
     super.initState();
     _scrollCtrl.addListener(() {
-      if (mounted) setState(() => _scrollOffset = _scrollCtrl.offset.clamp(0, 220));
+      _scrollOffset.value = _scrollCtrl.offset.clamp(0.0, 220.0);
     });
   }
 
@@ -41,6 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _scrollCtrl.dispose();
     _promoCtrl.dispose();
+    _scrollOffset.dispose();
     super.dispose();
   }
 
@@ -180,11 +187,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Transform.translate(
-                              offset: Offset(0, _scrollOffset * 0.16),
+                            ValueListenableBuilder<double>(
+                              valueListenable: _scrollOffset,
+                              builder: (_, offset, child) => Transform.translate(
+                                offset: Offset(0, offset * 0.16),
+                                child: child,
+                              ),
                               child: const SalonNetworkImage(
                                 url:
-                                    'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1100&q=85',
+                                    'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80',
                                 fit: BoxFit.cover,
                               ),
                             ),

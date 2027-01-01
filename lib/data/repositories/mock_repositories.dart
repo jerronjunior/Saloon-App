@@ -9,7 +9,7 @@ class MockAuthenticationRepository implements AuthenticationRepository {
 
   @override
   Future<CustomerProfile> login({required String email, required String password}) async {
-    await Future.delayed(const Duration(milliseconds: 550));
+    await Future.delayed(const Duration(milliseconds: 120));
     final nameGuess = email.split('@').first;
     final formattedName = nameGuess.isEmpty
         ? _current.fullName
@@ -30,7 +30,7 @@ class MockAuthenticationRepository implements AuthenticationRepository {
     required String phone,
     required String password,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 650));
+    await Future.delayed(const Duration(milliseconds: 150));
     _current = CustomerProfile(
       id: 'cust-${DateTime.now().millisecondsSinceEpoch}',
       fullName: fullName.trim(),
@@ -69,7 +69,6 @@ class MockAuthenticationRepository implements AuthenticationRepository {
 class MockServiceRepository implements ServiceRepository {
   @override
   Future<List<SalonService>> getServices({String? category, String? searchQuery}) async {
-    await Future.delayed(const Duration(milliseconds: 220));
     return SalonMockData.services.where((s) {
       final matchesCat = category == null || category == 'All' || s.category == category;
       final q = (searchQuery ?? '').trim().toLowerCase();
@@ -102,7 +101,6 @@ class MockServiceRepository implements ServiceRepository {
 class MockBeauticianRepository implements BeauticianRepository {
   @override
   Future<List<BeauticianProfile>> getBeauticians() async {
-    await Future.delayed(const Duration(milliseconds: 200));
     return SalonMockData.beauticians;
   }
 
@@ -142,7 +140,6 @@ class MockAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<List<AppointmentRecord>> getAppointments() async {
-    await Future.delayed(const Duration(milliseconds: 180));
     return List.unmodifiable(_store);
   }
 
@@ -153,7 +150,6 @@ class MockAppointmentRepository implements AppointmentRepository {
     required int durationMinutes,
     String? excludeAppointmentId,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 220));
     final isMonday = date.weekday == DateTime.monday;
     final slots = <TimeSlotItem>[];
 
@@ -216,7 +212,7 @@ class MockAppointmentRepository implements AppointmentRepository {
     required AiVerificationStatus verificationStatus,
     String notes = '',
   }) async {
-    await Future.delayed(const Duration(milliseconds: 550));
+    await Future.delayed(const Duration(milliseconds: 180));
     final chosen = beautician ?? SalonMockData.beauticians.first;
 
     // Re-check overlap right before committing
@@ -322,7 +318,7 @@ class MockAIRepository implements AIRepository {
     required String imagePath,
     required AiVerificationDemoScenario demoScenario,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 2200));
+    await Future.delayed(const Duration(milliseconds: 850));
     switch (demoScenario) {
       case AiVerificationDemoScenario.autoApproved:
         return const AiVerificationResult(
@@ -357,7 +353,7 @@ class MockAIRepository implements AIRepository {
     required String styleCategory,
     required String? localSelfiePath,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1200));
+    await Future.delayed(const Duration(milliseconds: 420));
     final suggestedId = styleCategory == 'Bob Haircut' ? 'svc-02' : 'svc-01';
     return AiSavedLook(
       id: 'look-${DateTime.now().millisecondsSinceEpoch}',
@@ -379,7 +375,7 @@ class MockAIRepository implements AIRepository {
     required dynamic colourValue,
     required String? localSelfiePath,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1100));
+    await Future.delayed(const Duration(milliseconds: 380));
     return AiSavedLook(
       id: 'look-${DateTime.now().millisecondsSinceEpoch}',
       toolType: 'Hair Colour',
@@ -401,7 +397,7 @@ class MockAIRepository implements AIRepository {
     required String makeupCategory,
     required String? localSelfiePath,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1100));
+    await Future.delayed(const Duration(milliseconds: 380));
     return AiSavedLook(
       id: 'look-${DateTime.now().millisecondsSinceEpoch}',
       toolType: 'Makeup',
@@ -418,7 +414,7 @@ class MockAIRepository implements AIRepository {
 
   @override
   Future<HairAnalysisReport> analyzeHairImage({required String? localHairImagePath}) async {
-    await Future.delayed(const Duration(milliseconds: 1600));
+    await Future.delayed(const Duration(milliseconds: 600));
     return const HairAnalysisReport(
       hairLength: 'Medium-Long (Shoulder to Mid-Back)',
       hairTexture: 'Soft Natural Waves (Type 2B)',
@@ -439,7 +435,7 @@ class MockAIRepository implements AIRepository {
   /// Grounded strictly in SalonMockData (never invents prices, services, or availability).
   @override
   Future<ChatMessage> sendAssistantMessage(String prompt) async {
-    await Future.delayed(const Duration(milliseconds: 850));
+    await Future.delayed(const Duration(milliseconds: 320));
     final q = prompt.toLowerCase();
 
     if (q.contains('cost') || q.contains('price') || q.contains('haircut')) {
@@ -524,7 +520,6 @@ class MockAIRepository implements AIRepository {
 class MockGalleryRepository implements GalleryRepository {
   @override
   Future<List<GalleryPhoto>> getGalleryPhotos({String? category}) async {
-    await Future.delayed(const Duration(milliseconds: 200));
     if (category == null || category == 'All') return SalonMockData.galleryPhotos;
     return SalonMockData.galleryPhotos.where((g) => g.category == category).toList();
   }

@@ -69,8 +69,10 @@ class AppTheme {
     );
   }
 
-  /// Primary Flagship Theme: Dark Luxury Gradient Style
-  static ThemeData get darkTheme {
+  /// Cached flagship theme so MaterialApp never rebuilds ThemeData/GoogleFonts repeatedly.
+  static final ThemeData darkTheme = _buildDarkTheme();
+
+  static ThemeData _buildDarkTheme() {
     const scheme = ColorScheme.dark(
       primary: AppColors.primaryPurple,
       onPrimary: AppColors.textPrimary,
@@ -223,8 +225,10 @@ class AppTheme {
     );
   }
 
-  /// Harmonious Optional Light Theme (Indigo Minimalist)
-  static ThemeData get lightTheme {
+  /// Cached optional Light Theme (Indigo Minimalist).
+  static final ThemeData lightTheme = _buildLightTheme();
+
+  static ThemeData _buildLightTheme() {
     const scheme = ColorScheme.light(
       primary: AppColors.primaryPurple,
       onPrimary: Colors.white,

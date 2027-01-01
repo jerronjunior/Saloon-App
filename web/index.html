@@ -33,6 +33,17 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body style="background-color: #080B1A; margin: 0;">
+  <div id="app-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#10152B 0%,#080B1A 65%,#17102F 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;z-index:9999;">
+    <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#7657FF,#4169FF);box-shadow:0 8px 28px rgba(118,87,255,0.45);margin-bottom:14px;"></div>
+    <div style="font-size:17px;font-weight:700;letter-spacing:0.4px;">Lumière Atelier</div>
+    <div style="font-size:12px;color:#A7AEC8;margin-top:4px;">Loading your studio...</div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('app-loader');
+      if (el) el.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
