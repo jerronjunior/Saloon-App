@@ -27,7 +27,6 @@ class LuxuryMainShell extends StatelessWidget {
       body: Stack(
         children: [
           navigationShell,
-          // Floating 3D AI Beauty Assistant Orb
           Positioned(
             right: 18,
             bottom: 98,
@@ -41,12 +40,15 @@ class LuxuryMainShell extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: GlassPanel(
-            borderRadius: 28,
-            blur: 18,
+            borderRadius: 26,
+            blur: 20,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             tint: isDark
-                ? AppColors.noirSurface.withValues(alpha: 0.88)
-                : AppColors.pureWhite.withValues(alpha: 0.9),
+                ? const Color(0xCC121833)
+                : AppColors.lightSurface.withValues(alpha: 0.9),
+            borderColor: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : AppColors.lightBorder,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: List.generate(_items.length, (i) {
@@ -67,26 +69,26 @@ class LuxuryMainShell extends StatelessWidget {
                         );
                       },
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 260),
+                        duration: const Duration(milliseconds: 240),
                         curve: Curves.easeOutCubic,
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: selected ? AppColors.champagneGradient : null,
-                          boxShadow: selected ? AppColors.goldGlowShadow : null,
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: selected ? AppColors.primaryGradient : null,
+                          boxShadow: selected ? AppColors.primaryGlowShadow : null,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             AnimatedScale(
                               scale: selected ? 1.12 : 1.0,
-                              duration: const Duration(milliseconds: 220),
+                              duration: const Duration(milliseconds: 200),
                               child: Icon(
                                 selected ? item.active : item.icon,
                                 size: 21,
                                 color: selected
                                     ? Colors.white
-                                    : (isDark ? AppColors.mutedTaupe : AppColors.mutedBrown),
+                                    : (isDark ? AppColors.textMuted : AppColors.lightTextSecondary),
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -99,7 +101,7 @@ class LuxuryMainShell extends StatelessWidget {
                                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                                 color: selected
                                     ? Colors.white
-                                    : (isDark ? AppColors.mutedTaupe : AppColors.mutedBrown),
+                                    : (isDark ? AppColors.textMuted : AppColors.lightTextSecondary),
                               ),
                             ),
                           ],

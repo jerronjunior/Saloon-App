@@ -6,8 +6,26 @@ import 'package:shimmer/shimmer.dart';
 import '../animations/luxury_animations.dart';
 import '../theme/app_colors.dart';
 
-/// 3D-inspired interactive card with Matrix4 perspective tilt, soft layered 3D shadows,
-/// subtle top-edge light highlight, and smooth tap-scale feedback.
+/// Full-screen Dark Luxury Gradient + Radial Purple/Blue Ambient Glow canvas.
+class DarkLuxuryCanvas extends StatelessWidget {
+  final Widget child;
+  const DarkLuxuryCanvas({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CustomPaint(painter: AmbientDepthPainter(isDark: isDark)),
+        child,
+      ],
+    );
+  }
+}
+
+/// 3D-inspired interactive dark-gradient card with Matrix4 perspective tilt,
+/// subtle glass border reflection, and purple-tinted depth shadow.
 class Perspective3DCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -17,17 +35,19 @@ class Perspective3DCard extends StatefulWidget {
   final Gradient? gradient;
   final bool enableTilt;
   final Border? border;
+  final bool elevatedGlow;
 
   const Perspective3DCard({
     super.key,
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(16),
-    this.borderRadius = 22,
+    this.borderRadius = 20,
     this.color,
     this.gradient,
     this.enableTilt = true,
     this.border,
+    this.elevatedGlow = false,
   });
 
   @override
@@ -44,8 +64,8 @@ class _Perspective3DCardState extends State<Perspective3DCard> {
     final dx = ((localPos.dx / size.width) - 0.5) * 2;
     final dy = ((localPos.dy / size.height) - 0.5) * 2;
     setState(() {
-      _rotY = dx * 0.08;
-      _rotX = -dy * 0.08;
+      _rotY = dx * 0.07;
+      _rotX = -dy * 0.07;
     });
   }
 
@@ -64,71 +84,73 @@ class _Perspective3DCardState extends State<Perspective3DCard> {
       ..setEntry(3, 2, 0.0014)
       ..rotateX(_rotX)
       ..rotateY(_rotY)
-      ..scale(_pressed ? 0.975 : 1.0);
+      ..scale(_pressed ? 0.978 : 1.0);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return GestureDetector(
-          onTapDown: (d) {
-            if (widget.onTap != null) HapticFeedback.selectionClick();
-            setState(() => _pressed = true);
-            final box = context.findRenderObject() as RenderBox?;
-            if (box != null) _updateTilt(d.localPosition, box.size);
-          },
-          onPanUpdate: (d) {
-            final box = context.findRenderObject() as RenderBox?;
-            if (box != null) _updateTilt(d.localPosition, box.size);
-          },
-          onTapUp: (_) {
-            _resetTilt();
-            widget.onTap?.call();
-          },
-          onTapCancel: _resetTilt,
-          onPanEnd: (_) => _resetTilt(),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            transform: transform,
-            transformAlignment: Alignment.center,
-            padding: widget.padding,
-            decoration: BoxDecoration(
-              color: widget.gradient == null
-                  ? (widget.color ?? (isDark ? AppColors.noirCard : AppColors.pureWhite))
-                  : null,
-              gradient: widget.gradient,
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-              border: widget.border ??
-                  Border.all(
-                    color: isDark
-                        ? AppColors.luminousGold.withValues(alpha: 0.14)
-                        : AppColors.hairlineBeige,
-                    width: 1,
-                  ),
-              boxShadow: AppColors.soft3DShadow(isDark),
-            ),
-            child: widget.child,
-          ),
-        );
+    final effectiveGradient =
+        widget.gradient ?? (widget.color == null && isDark ? AppColors.cardGradient : null);
+
+    return GestureDetector(
+      onTapDown: (d) {
+        if (widget.onTap != null) HapticFeedback.selectionClick();
+        setState(() => _pressed = true);
+        final box = context.findRenderObject() as RenderBox?;
+        if (box != null) _updateTilt(d.localPosition, box.size);
       },
+      onPanUpdate: (d) {
+        final box = context.findRenderObject() as RenderBox?;
+        if (box != null) _updateTilt(d.localPosition, box.size);
+      },
+      onTapUp: (_) {
+        _resetTilt();
+        widget.onTap?.call();
+      },
+      onTapCancel: _resetTilt,
+      onPanEnd: (_) => _resetTilt(),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        transform: transform,
+        transformAlignment: Alignment.center,
+        padding: widget.padding,
+        decoration: BoxDecoration(
+          color: effectiveGradient == null
+              ? (widget.color ?? (isDark ? AppColors.cardBackground : AppColors.lightSurface))
+              : null,
+          gradient: effectiveGradient,
+          borderRadius: BorderRadius.circular(widget.borderRadius),
+          border: widget.border ??
+              Border.all(
+                color: isDark ? AppColors.glassBorder : AppColors.lightBorder,
+                width: 1,
+              ),
+          boxShadow: widget.elevatedGlow
+              ? AppColors.primaryGlowShadow
+              : AppColors.glassCardShadow(isDark),
+        ),
+        child: widget.child,
+      ),
     );
   }
 }
 
-/// Premium Frosted Glassmorphism Panel with Champagne Gold hairline border.
+/// Exact Frosted Glassmorphism Panel matching:
+/// background: rgba(25, 32, 65, 0.72), blur(20px), border: 1px solid rgba(255,255,255,0.09)
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
   final double blur;
   final Color? tint;
+  final Color? borderColor;
 
   const GlassPanel({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(14),
     this.borderRadius = 20,
-    this.blur = 14,
+    this.blur = 20,
     this.tint,
+    this.borderColor,
   });
 
   @override
@@ -143,12 +165,15 @@ class GlassPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: tint ??
                 (isDark
-                    ? AppColors.noirSurface.withValues(alpha: 0.72)
-                    : AppColors.pureWhite.withValues(alpha: 0.78)),
+                    ? AppColors.glassFill
+                    : AppColors.lightSurface.withValues(alpha: 0.82)),
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: AppColors.champagneGold.withValues(alpha: isDark ? 0.25 : 0.35),
+              color: borderColor ??
+                  (isDark ? AppColors.glassBorder : AppColors.lightBorder),
+              width: 1,
             ),
+            boxShadow: AppColors.glassCardShadow(isDark),
           ),
           child: child,
         ),
@@ -157,7 +182,7 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// Cached network image with luxury shimmer loading placeholder & clean fallback.
+/// Cached network image with dark navy shimmer loading placeholder & clean fallback.
 class SalonNetworkImage extends StatelessWidget {
   final String url;
   final double? width;
@@ -183,16 +208,16 @@ class SalonNetworkImage extends StatelessWidget {
       height: height,
       fit: fit,
       placeholder: (_, __) => Shimmer.fromColors(
-        baseColor: isDark ? AppColors.noirCard : AppColors.softBeige,
-        highlightColor: isDark ? AppColors.noirSurface : AppColors.warmIvory,
+        baseColor: isDark ? AppColors.cardBackground : AppColors.lightBorder,
+        highlightColor: isDark ? AppColors.elevatedSurface : AppColors.lightSurface,
         child: Container(width: width, height: height, color: Colors.white),
       ),
       errorWidget: (_, __, ___) => Container(
         width: width,
         height: height,
-        color: isDark ? AppColors.noirSurface : AppColors.softBeige,
+        color: isDark ? AppColors.elevatedSurface : AppColors.lightBorder,
         alignment: Alignment.center,
-        child: const Icon(Icons.spa_outlined, color: AppColors.champagneGold, size: 28),
+        child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryPurple, size: 28),
       ),
     );
 
@@ -240,7 +265,7 @@ class SectionHeading extends StatelessWidget {
             child: Text(
               actionLabel!,
               style: const TextStyle(
-                color: AppColors.warmBronze,
+                color: AppColors.cyanAccent,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -263,17 +288,19 @@ class StatusBadge extends StatelessWidget {
       case 'approved':
       case 'available':
       case 'paid':
-        return StatusBadge(label: status, color: AppColors.sageGreen);
+        return StatusBadge(label: status, color: AppColors.success);
       case 'review required':
       case 'pending':
       case 'upcoming':
       case 'busy':
-        return StatusBadge(label: status, color: AppColors.amberGold);
+        return StatusBadge(label: status, color: AppColors.warning);
       case 'cancelled':
       case 'rejected':
-        return StatusBadge(label: status, color: AppColors.roseRed);
+        return StatusBadge(label: status, color: AppColors.error);
+      case 'featured':
+        return StatusBadge(label: status, color: AppColors.cyanAccent);
       default:
-        return StatusBadge(label: status, color: AppColors.warmBronze);
+        return StatusBadge(label: status, color: AppColors.electricViolet);
     }
   }
 
@@ -282,9 +309,9 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.13),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.28)),
+        border: Border.all(color: color.withValues(alpha: 0.32)),
       ),
       child: Text(
         label.toUpperCase(),
@@ -299,11 +326,13 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+/// Primary Gradient Button (`#7657FF` -> `#4169FF`) with soft glow & tactile press.
 class LuxuryGoldButton extends StatelessWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
   final bool loading;
+  final Gradient? gradient;
 
   const LuxuryGoldButton({
     super.key,
@@ -311,22 +340,30 @@ class LuxuryGoldButton extends StatelessWidget {
     this.icon,
     this.onPressed,
     this.loading = false,
+    this.gradient,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final disabled = onPressed == null;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        gradient: onPressed == null ? null : AppColors.champagneGradient,
-        color: onPressed == null ? AppColors.softBeige : null,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: onPressed == null ? null : AppColors.goldGlowShadow,
+        gradient: disabled ? null : (gradient ?? AppColors.primaryGradient),
+        color: disabled ? AppColors.elevatedSurface : null,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: disabled
+              ? AppColors.border
+              : Colors.white.withValues(alpha: 0.16),
+        ),
+        boxShadow: disabled ? null : AppColors.primaryGlowShadow,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: loading
+          borderRadius: BorderRadius.circular(14),
+          onTap: loading || disabled
               ? null
               : () {
                   HapticFeedback.lightImpact();
@@ -346,13 +383,17 @@ class LuxuryGoldButton extends StatelessWidget {
                   )
                 else ...[
                   if (icon != null) ...[
-                    Icon(icon, size: 18, color: Colors.white),
+                    Icon(
+                      icon,
+                      size: 18,
+                      color: disabled ? AppColors.textMuted : Colors.white,
+                    ),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: disabled ? AppColors.textMuted : Colors.white,
                       fontWeight: FontWeight.w600,
                       fontSize: 14.5,
                     ),
@@ -392,13 +433,19 @@ class EmptyStateView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 74,
+              height: 74,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.champagneGold.withValues(alpha: 0.16),
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.primaryPurple.withValues(alpha: 0.24),
+                    AppColors.royalBlue.withValues(alpha: 0.16),
+                  ],
+                ),
+                border: Border.all(color: AppColors.primaryPurple.withValues(alpha: 0.35)),
               ),
-              child: Icon(icon, size: 32, color: AppColors.warmBronze),
+              child: Icon(icon, size: 32, color: AppColors.cyanAccent),
             ),
             const SizedBox(height: 16),
             Text(title,
@@ -417,7 +464,7 @@ class EmptyStateView extends StatelessWidget {
   }
 }
 
-/// Interactive Before-and-After comparison slider for AI Studio previews.
+/// Interactive Before-and-After comparison slider with purple-cyan glowing divider.
 class BeforeAfterComparisonSlider extends StatefulWidget {
   final Widget before;
   final Widget after;
@@ -444,7 +491,7 @@ class _BeforeAfterComparisonSliderState extends State<BeforeAfterComparisonSlide
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(22),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final w = constraints.maxWidth;
@@ -470,7 +517,10 @@ class _BeforeAfterComparisonSliderState extends State<BeforeAfterComparisonSlide
                     left: w * _fraction - 1.5,
                     top: 0,
                     bottom: 0,
-                    child: Container(width: 3, color: Colors.white),
+                    child: Container(
+                      width: 3,
+                      decoration: const BoxDecoration(gradient: AppColors.accentGradient),
+                    ),
                   ),
                   Positioned(
                     left: w * _fraction - 20,
@@ -479,10 +529,10 @@ class _BeforeAfterComparisonSliderState extends State<BeforeAfterComparisonSlide
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        gradient: AppColors.champagneGradient,
+                        gradient: AppColors.primaryGradient,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.5),
-                        boxShadow: AppColors.goldGlowShadow,
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: AppColors.primaryGlowShadow,
                       ),
                       child: const Icon(Icons.compare_arrows_rounded, color: Colors.white, size: 20),
                     ),
@@ -502,7 +552,7 @@ class _BeforeAfterComparisonSliderState extends State<BeforeAfterComparisonSlide
     return GlassPanel(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       borderRadius: 999,
-      tint: AppColors.darkCharcoal.withValues(alpha: 0.65),
+      tint: AppColors.deepBackground.withValues(alpha: 0.72),
       child: Text(
         text,
         style: const TextStyle(
@@ -516,7 +566,7 @@ class _BeforeAfterComparisonSliderState extends State<BeforeAfterComparisonSlide
   }
 }
 
-/// Animated 3D-shaded floating Champagne Gold AI Assistant Orb button.
+/// Animated 3D Electric Violet -> Royal Blue -> Cyan floating AI Assistant Orb.
 class FloatingAiAssistantButton extends StatefulWidget {
   final VoidCallback onTap;
   const FloatingAiAssistantButton({super.key, required this.onTap});
@@ -567,7 +617,7 @@ class _FloatingAiAssistantButtonState extends State<FloatingAiAssistantButton>
                       size: const Size(64, 64),
                       painter: LuxuryOrbitalRingPainter(
                         angle: _ctrl.value * 6.28318,
-                        color: AppColors.champagneGold,
+                        color: AppColors.cyanAccent,
                       ),
                     ),
                     Container(
@@ -577,16 +627,17 @@ class _FloatingAiAssistantButtonState extends State<FloatingAiAssistantButton>
                         shape: BoxShape.circle,
                         gradient: const RadialGradient(
                           center: Alignment(-0.35, -0.35),
-                          radius: 0.9,
+                          radius: 0.95,
                           colors: [
-                            Color(0xFFF3DEC0),
-                            AppColors.champagneGold,
-                            AppColors.warmBronze,
+                            AppColors.cyanAccent,
+                            AppColors.primaryPurple,
+                            AppColors.royalBlue,
                           ],
                         ),
-                        boxShadow: AppColors.goldGlowShadow,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.2),
+                        boxShadow: AppColors.primaryGlowShadow,
                       ),
-                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
+                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 23),
                     ),
                   ],
                 ),
