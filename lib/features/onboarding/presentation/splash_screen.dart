@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/animations/luxury_animations.dart';
 import '../../../core/constants/api_config.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/luxury_3d_widgets.dart';
 import '../../../shared/providers/app_providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -45,70 +46,66 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          CustomPaint(painter: AmbientDepthPainter(isDark: isDark)),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 132,
-                  height: 132,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _ringCtrl,
-                        builder: (_, __) => CustomPaint(
-                          size: const Size(132, 132),
-                          painter: LuxuryOrbitalRingPainter(
-                            angle: _ringCtrl.value * 6.28318,
-                            color: AppColors.champagneGold,
-                          ),
+      body: DarkLuxuryCanvas(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 136,
+                height: 136,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _ringCtrl,
+                      builder: (_, __) => CustomPaint(
+                        size: const Size(136, 136),
+                        painter: LuxuryOrbitalRingPainter(
+                          angle: _ringCtrl.value * 6.28318,
+                          color: AppColors.cyanAccent,
                         ),
                       ),
-                      Container(
-                        width: 96,
-                        height: 96,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: AppColors.champagneGradient,
-                          boxShadow: AppColors.goldGlowShadow,
-                        ),
-                        child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 42),
-                      )
-                          .animate()
-                          .scale(
-                            begin: const Offset(0.65, 0.65),
-                            end: const Offset(1, 1),
-                            duration: 750.ms,
-                            curve: Curves.easeOutBack,
-                          )
-                          .fadeIn(duration: 500.ms),
-                    ],
-                  ),
+                    ),
+                    Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: AppColors.primaryGradient,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 1.5),
+                        boxShadow: AppColors.primaryGlowShadow,
+                      ),
+                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 42),
+                    )
+                        .animate()
+                        .scale(
+                          begin: const Offset(0.65, 0.65),
+                          end: const Offset(1, 1),
+                          duration: 750.ms,
+                          curve: Curves.easeOutBack,
+                        )
+                        .fadeIn(duration: 500.ms),
+                  ],
                 ),
-                const SizedBox(height: 28),
-                Text(
-                  ApiConfig.salonName,
-                  style: Theme.of(context).textTheme.displayLarge,
-                ).animate(delay: 250.ms).fadeIn(duration: 600.ms).slideY(begin: 0.25, end: 0),
-                const SizedBox(height: 8),
-                Text(
-                  ApiConfig.salonTagline.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        letterSpacing: 2.2,
-                        color: AppColors.warmBronze,
-                      ),
-                ).animate(delay: 450.ms).fadeIn(duration: 600.ms),
-              ],
-            ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                ApiConfig.salonName,
+                style: Theme.of(context).textTheme.displayLarge,
+              ).animate(delay: 250.ms).fadeIn(duration: 600.ms).slideY(begin: 0.25, end: 0),
+              const SizedBox(height: 8),
+              Text(
+                ApiConfig.salonTagline.toUpperCase(),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      letterSpacing: 2.2,
+                      color: AppColors.cyanAccent,
+                    ),
+              ).animate(delay: 450.ms).fadeIn(duration: 600.ms),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

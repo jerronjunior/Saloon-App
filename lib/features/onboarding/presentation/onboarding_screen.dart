@@ -94,12 +94,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        stops: const [0.0, 0.45, 0.85, 1.0],
+                        stops: const [0.0, 0.42, 0.82, 1.0],
                         colors: [
-                          AppColors.darkCharcoal.withValues(alpha: 0.35),
-                          Colors.transparent,
-                          AppColors.darkCharcoal.withValues(alpha: 0.72),
-                          AppColors.darkCharcoal.withValues(alpha: 0.94),
+                          AppColors.deepBackground.withValues(alpha: 0.55),
+                          AppColors.primaryPurple.withValues(alpha: 0.14),
+                          AppColors.deepBackground.withValues(alpha: 0.85),
+                          AppColors.deepBackground,
                         ],
                       ),
                     ),
@@ -109,7 +109,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             },
           ),
 
-          // Top Skip Bar
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -119,10 +118,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   GlassPanel(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     borderRadius: 999,
-                    tint: AppColors.darkCharcoal.withValues(alpha: 0.45),
+                    tint: AppColors.secondaryBackground.withValues(alpha: 0.72),
                     child: const Row(
                       children: [
-                        Icon(Icons.auto_awesome, size: 14, color: AppColors.luminousGold),
+                        Icon(Icons.auto_awesome, size: 14, color: AppColors.cyanAccent),
                         SizedBox(width: 6),
                         Text(
                           'LUMIÈRE ATELIER',
@@ -140,7 +139,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPressed: _finish,
                     child: const Text(
                       'Skip',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -148,15 +147,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
 
-          // Bottom Glassmorphic Storytelling Panel
           Positioned(
             left: 20,
             right: 20,
             bottom: 34,
             child: GlassPanel(
               padding: const EdgeInsets.all(24),
-              borderRadius: 28,
-              tint: AppColors.darkCharcoal.withValues(alpha: 0.68),
+              borderRadius: 24,
+              tint: AppColors.glassFill,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,8 +164,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          gradient: AppColors.champagneGradient,
+                          gradient: AppColors.primaryGradient,
                           borderRadius: BorderRadius.circular(14),
+                          boxShadow: AppColors.primaryGlowShadow,
                         ),
                         child: Icon(_slides[_page].icon, color: Colors.white, size: 20),
                       ),
@@ -175,7 +174,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       Text(
                         _slides[_page].badge,
                         style: const TextStyle(
-                          color: AppColors.luminousGold,
+                          color: AppColors.cyanAccent,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.6,
@@ -189,7 +188,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     style: Theme.of(context)
                         .textTheme
                         .displayMedium
-                        ?.copyWith(color: AppColors.warmIvory),
+                        ?.copyWith(color: AppColors.textPrimary),
                   )
                       .animate(key: ValueKey('title-$_page'))
                       .fadeIn(duration: 380.ms)
@@ -197,7 +196,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _slides[_page].description,
-                    style: const TextStyle(color: AppColors.softBeige, fontSize: 14.5, height: 1.5),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 14.5,
+                      height: 1.5,
+                    ),
                   ).animate(key: ValueKey('desc-$_page')).fadeIn(delay: 80.ms, duration: 380.ms),
                   const SizedBox(height: 24),
                   Row(
@@ -208,8 +211,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         effect: const ExpandingDotsEffect(
                           dotHeight: 7,
                           dotWidth: 7,
-                          activeDotColor: AppColors.champagneGold,
-                          dotColor: Colors.white38,
+                          activeDotColor: AppColors.primaryPurple,
+                          dotColor: AppColors.border,
                           expansionFactor: 3.4,
                         ),
                       ),

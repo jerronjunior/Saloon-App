@@ -316,7 +316,7 @@ class AppSettingsState {
   final bool reminderNotifications;
 
   const AppSettingsState({
-    this.themeMode = ThemeMode.light,
+    this.themeMode = ThemeMode.dark,
     this.language = 'English',
     this.bookingNotifications = true,
     this.promoNotifications = true,
