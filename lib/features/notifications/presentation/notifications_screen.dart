@@ -31,81 +31,86 @@ class NotificationsScreen extends ConsumerWidget {
     final items = ref.watch(notificationsProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Notifications'),
         actions: [
           TextButton(
             onPressed: () => ref.read(notificationsProvider.notifier).markAllRead(),
-            child: const Text('Mark All Read', style: TextStyle(color: AppColors.warmBronze)),
+            child: const Text('Mark All Read', style: TextStyle(color: AppColors.cyanAccent)),
           ),
         ],
       ),
-      body: items.isEmpty
-          ? const EmptyStateView(
-              icon: Icons.notifications_none_rounded,
-              title: 'All Caught Up',
-              subtitle: 'Booking reminders, offers & loyalty alerts will appear here.',
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-              itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, idx) {
-                final n = items[idx];
-                return Perspective3DCard(
-                  enableTilt: false,
-                  border: !n.isRead
-                      ? Border.all(color: AppColors.champagneGold.withValues(alpha: 0.55))
-                      : null,
-                  onTap: () => ref.read(notificationsProvider.notifier).markRead(n.id),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.champagneGold.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(_iconFor(n.type), color: AppColors.warmBronze, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: items.isEmpty
+              ? const EmptyStateView(
+                  icon: Icons.notifications_none_rounded,
+                  title: 'All Caught Up',
+                  subtitle: 'Booking reminders, offers & loyalty alerts will appear here.',
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, idx) {
+                    final n = items[idx];
+                    return Perspective3DCard(
+                      enableTilt: false,
+                      border: !n.isRead
+                          ? Border.all(color: AppColors.primaryPurple.withValues(alpha: 0.55))
+                          : null,
+                      onTap: () => ref.read(notificationsProvider.notifier).markRead(n.id),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(_iconFor(n.type), color: Colors.white, size: 19),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(n.title,
-                                      style: Theme.of(context).textTheme.titleMedium),
-                                ),
-                                if (!n.isRead)
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.champagneGold,
-                                      shape: BoxShape.circle,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(n.title,
+                                          style: Theme.of(context).textTheme.titleMedium),
                                     ),
-                                  ),
+                                    if (!n.isRead)
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.cyanAccent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(n.body, style: Theme.of(context).textTheme.bodyMedium),
+                                const SizedBox(height: 6),
+                                Text(
+                                  DateFormat('dd MMM · h:mm a').format(n.timestamp),
+                                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(n.body, style: Theme.of(context).textTheme.bodyMedium),
-                            const SizedBox(height: 6),
-                            Text(
-                              DateFormat('dd MMM · h:mm a').format(n.timestamp),
-                              style: const TextStyle(fontSize: 11, color: AppColors.mutedBrown),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+        ),
+      ),
     );
   }
 }

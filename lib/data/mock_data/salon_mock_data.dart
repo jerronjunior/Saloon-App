@@ -11,7 +11,7 @@ class SalonMockData {
     phone: '+94 77 482 1920',
     avatarUrl:
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-    membershipTier: 'Champagne Gold Member',
+    membershipTier: 'Obsidian Violet Member',
   );
 
   /// Exactly THREE initial beauticians working at this single salon (Demo Profiles).

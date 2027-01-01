@@ -35,12 +35,13 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
     final apptsAsync = ref.watch(appointmentsProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('My Appointments'),
         bottom: TabBar(
           controller: _tabs,
-          indicatorColor: AppColors.champagneGold,
-          labelColor: AppColors.warmBronze,
+          indicatorColor: AppColors.primaryPurple,
+          labelColor: AppColors.cyanAccent,
           tabs: const [
             Tab(text: 'Upcoming'),
             Tab(text: 'Completed'),
@@ -48,23 +49,34 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
           ],
         ),
       ),
-      body: apptsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.champagneGold)),
-        error: (e, _) => EmptyStateView(
-          icon: Icons.error_outline,
-          title: 'Could not load appointments',
-          subtitle: e.toString(),
-        ),
-        data: (list) => TabBarView(
-          controller: _tabs,
-          children: [
-            _buildTab(context, list.where((a) => a.status == AppointmentStatus.upcoming).toList(),
-                'upcoming'),
-            _buildTab(context, list.where((a) => a.status == AppointmentStatus.completed).toList(),
-                'completed'),
-            _buildTab(context, list.where((a) => a.status == AppointmentStatus.cancelled).toList(),
-                'cancelled'),
-          ],
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: apptsAsync.when(
+            loading: () =>
+                const Center(child: CircularProgressIndicator(color: AppColors.primaryPurple)),
+            error: (e, _) => EmptyStateView(
+              icon: Icons.error_outline,
+              title: 'Could not load appointments',
+              subtitle: e.toString(),
+            ),
+            data: (list) => TabBarView(
+              controller: _tabs,
+              children: [
+                _buildTab(
+                    context,
+                    list.where((a) => a.status == AppointmentStatus.upcoming).toList(),
+                    'upcoming'),
+                _buildTab(
+                    context,
+                    list.where((a) => a.status == AppointmentStatus.completed).toList(),
+                    'completed'),
+                _buildTab(
+                    context,
+                    list.where((a) => a.status == AppointmentStatus.cancelled).toList(),
+                    'cancelled'),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -98,7 +110,7 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
                   Text(
                     a.bookingCode,
                     style: const TextStyle(
-                      color: AppColors.warmBronze,
+                      color: AppColors.cyanAccent,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -114,7 +126,7 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
                     url: a.serviceImageUrl,
                     width: 62,
                     height: 62,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -145,7 +157,7 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
                   const Text(
                     'View Details →',
                     style: TextStyle(
-                      color: AppColors.warmBronze,
+                      color: AppColors.cyanAccent,
                       fontWeight: FontWeight.w700,
                       fontSize: 12.5,
                     ),

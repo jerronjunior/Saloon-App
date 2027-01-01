@@ -46,20 +46,20 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
     final result = widget.draft.verificationResult;
     final scanning = widget.draft.isVerifying;
 
-    Color accent = AppColors.champagneGold;
+    Color accent = AppColors.cyanAccent;
     IconData resultIcon = Icons.auto_awesome_rounded;
     if (result != null) {
       switch (result.status) {
         case AiVerificationStatus.approved:
-          accent = AppColors.sageGreen;
+          accent = AppColors.success;
           resultIcon = Icons.verified_rounded;
           break;
         case AiVerificationStatus.rejected:
-          accent = AppColors.roseRed;
+          accent = AppColors.error;
           resultIcon = Icons.error_outline_rounded;
           break;
         case AiVerificationStatus.reviewRequired:
-          accent = AppColors.amberGold;
+          accent = AppColors.warning;
           resultIcon = Icons.pending_actions_rounded;
           break;
       }
@@ -68,9 +68,8 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       children: [
-        // Photo with Live Animated Laser Scanner Overlay
         ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           child: SizedBox(
             height: 290,
             child: Stack(
@@ -86,7 +85,7 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
                     builder: (_, __) => CustomPaint(
                       painter: AiScannerOverlayPainter(
                         progress: _scanCtrl.value,
-                        accentColor: AppColors.champagneGold,
+                        accentColor: AppColors.cyanAccent,
                       ),
                     ),
                   ),
@@ -97,7 +96,7 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
                     child: GlassPanel(
                       borderRadius: 999,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                      tint: AppColors.darkCharcoal.withValues(alpha: 0.72),
+                      tint: AppColors.deepBackground.withValues(alpha: 0.78),
                       child: Row(
                         children: [
                           Icon(resultIcon, color: accent, size: 16),
@@ -121,8 +120,8 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
         const SizedBox(height: 22),
 
         if (scanning) ...[
-          Perspective3DCard(
-            enableTilt: false,
+          GlassPanel(
+            padding: const EdgeInsets.all(20),
             child: Column(
               children: [
                 const SizedBox(
@@ -130,7 +129,7 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
                   height: 36,
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: AppColors.champagneGold,
+                    color: AppColors.cyanAccent,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -145,17 +144,20 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
-                const LinearProgressIndicator(
-                  color: AppColors.champagneGold,
-                  backgroundColor: AppColors.softBeige,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: const LinearProgressIndicator(
+                    color: AppColors.primaryPurple,
+                    backgroundColor: AppColors.elevatedSurface,
+                  ),
                 ),
               ],
             ),
           ).animate().fadeIn(duration: 300.ms),
         ] else if (result != null) ...[
-          Perspective3DCard(
-            enableTilt: false,
-            border: Border.all(color: accent.withValues(alpha: 0.45), width: 1.5),
+          GlassPanel(
+            padding: const EdgeInsets.all(18),
+            borderColor: accent.withValues(alpha: 0.55),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -164,9 +166,10 @@ class _AiVerificationStepViewState extends State<AiVerificationStepView>
                     Icon(resultIcon, color: accent, size: 26),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(result.headline, style: Theme.of(context).textTheme.headlineMedium),
+                      child:
+                          Text(result.headline, style: Theme.of(context).textTheme.headlineMedium),
                     ),
-                    const StatusBadge(label: 'DEMO AI', color: AppColors.warmBronze),
+                    const StatusBadge(label: 'DEMO AI', color: AppColors.cyanAccent),
                   ],
                 ),
                 const SizedBox(height: 10),

@@ -57,106 +57,108 @@ class _HairstyleTryOnScreenState extends ConsumerState<HairstyleTryOnScreen> {
         : SalonNetworkImage(url: SalonMockData.defaultCustomer.avatarUrl, fit: BoxFit.cover);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('AI Hairstyle Try-On')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-        children: [
-          if (_preview != null) ...[
-            BeforeAfterComparisonSlider(
-              before: beforeWidget,
-              after: SalonNetworkImage(url: _preview!.afterImageUrl, fit: BoxFit.cover),
-              afterLabel: _preview!.styleLabel.toUpperCase(),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      ref.read(savedLooksProvider.notifier).saveLook(_preview!);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Saved to Favourite Looks!')),
-                      );
-                    },
-                    icon: const Icon(Icons.favorite_outline_rounded),
-                    label: const Text('Save Look'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LuxuryGoldButton(
-                    label: 'Book This Look',
-                    icon: Icons.calendar_today_rounded,
-                    onPressed: () =>
-                        context.go('/booking?serviceId=${_preview!.suggestedServiceId}'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ] else ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: SizedBox(height: 240, child: beforeWidget),
-            ),
-            const SizedBox(height: 14),
-          ],
-          Row(
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _pickSelfie(ImageSource.camera),
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Take Selfie'),
+              if (_preview != null) ...[
+                BeforeAfterComparisonSlider(
+                  before: beforeWidget,
+                  after: SalonNetworkImage(url: _preview!.afterImageUrl, fit: BoxFit.cover),
+                  afterLabel: _preview!.styleLabel.toUpperCase(),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          ref.read(savedLooksProvider.notifier).saveLook(_preview!);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Saved to Favourite Looks!')),
+                          );
+                        },
+                        icon: const Icon(Icons.favorite_outline_rounded),
+                        label: const Text('Save Look'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: LuxuryGoldButton(
+                        label: 'Book This Look',
+                        icon: Icons.calendar_today_rounded,
+                        onPressed: () =>
+                            context.go('/booking?serviceId=${_preview!.suggestedServiceId}'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+              ] else ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(22),
+                  child: SizedBox(height: 240, child: beforeWidget),
+                ),
+                const SizedBox(height: 14),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickSelfie(ImageSource.camera),
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: const Text('Take Selfie'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickSelfie(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Upload Photo'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text('Choose Hairstyle Category', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _styles.map((style) {
+                  final active = _selectedStyle == style;
+                  return ChoiceChip(
+                    label: Text(style),
+                    selected: active,
+                    selectedColor: AppColors.primaryPurple,
+                    labelStyle: TextStyle(color: active ? Colors.white : null),
+                    onSelected: (_) => setState(() => _selectedStyle = style),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+              const GlassPanel(
+                padding: EdgeInsets.all(12),
+                borderRadius: 14,
+                child: Text(
+                  'Demo Preview Service: Uses local mock hairstyle visuals until a real generative AI image API is connected.',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _pickSelfie(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Upload Photo'),
-                ),
+              const SizedBox(height: 18),
+              LuxuryGoldButton(
+                label: 'Generate Hairstyle Preview',
+                icon: Icons.auto_awesome_rounded,
+                loading: _generating,
+                onPressed: _generate,
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Text('Choose Hairstyle Category', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _styles.map((style) {
-              final active = _selectedStyle == style;
-              return ChoiceChip(
-                label: Text(style),
-                selected: active,
-                selectedColor: AppColors.darkCharcoal,
-                labelStyle: TextStyle(color: active ? Colors.white : null),
-                onSelected: (_) => setState(() => _selectedStyle = style),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.softBeige.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Text(
-              'Demo Preview Service: Uses local mock hairstyle visuals until a real generative AI image API is connected.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.mutedBrown),
-            ),
-          ),
-          const SizedBox(height: 18),
-          LuxuryGoldButton(
-            label: 'Generate Hairstyle Preview',
-            icon: Icons.auto_awesome_rounded,
-            loading: _generating,
-            onPressed: _generate,
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -18,6 +18,7 @@ class ProfileScreen extends ConsumerWidget {
     final savedCount = ref.watch(savedLooksProvider).length;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('My Profile'),
         actions: [
@@ -27,170 +28,179 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
-        children: [
-          // Profile Hero Card
-          Perspective3DCard(
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.champagneGold, width: 2),
-                  ),
-                  child: ClipOval(
-                    child: SalonNetworkImage(url: user.avatarUrl, width: 68, height: 68),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(user.fullName, style: Theme.of(context).textTheme.headlineMedium),
-                      Text(user.email, style: Theme.of(context).textTheme.bodyMedium),
-                      Text(user.phone, style: Theme.of(context).textTheme.bodyMedium),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Edit Profile',
-                  onPressed: () => showEditProfileSheet(context, ref),
-                  icon: const Icon(Icons.edit_outlined, color: AppColors.warmBronze),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Loyalty Banner Shortcut
-          Perspective3DCard(
-            gradient: AppColors.darkCharcoalGradient,
-            onTap: () => context.push('/loyalty'),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: const BoxDecoration(
-                    gradient: AppColors.champagneGradient,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.workspace_premium_rounded, color: Colors.white),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user.membershipTier,
-                        style: const TextStyle(
-                            color: AppColors.luminousGold,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700),
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+            children: [
+              // Profile Glass Card
+              GlassPanel(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2.5),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: AppColors.accentGradient,
                       ),
-                      Text(
-                        '$points Loyalty Points',
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700),
+                      child: ClipOval(
+                        child: SalonNetworkImage(url: user.avatarUrl, width: 68, height: 68),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(user.fullName, style: Theme.of(context).textTheme.headlineMedium),
+                          Text(user.email, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(user.phone, style: Theme.of(context).textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit Profile',
+                      onPressed: () => showEditProfileSheet(context, ref),
+                      icon: const Icon(Icons.edit_outlined, color: AppColors.cyanAccent),
+                    ),
+                  ],
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.luminousGold),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
+              ),
+              const SizedBox(height: 16),
 
-          // Menu Group 1
-          Perspective3DCard(
-            enableTilt: false,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                _tile(
-                  icon: Icons.calendar_month_outlined,
-                  title: 'My Appointments',
-                  subtitle: 'Upcoming, completed & cancelled',
-                  onTap: () => context.push('/appointments'),
+              // Loyalty Highlight Gradient Card
+              Perspective3DCard(
+                gradient: AppColors.primaryGradient,
+                elevatedGlow: true,
+                onTap: () => context.push('/loyalty'),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.workspace_premium_rounded, color: Colors.white),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user.membershipTier,
+                            style: const TextStyle(
+                              color: AppColors.cyanAccent,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            '$points Loyalty Points',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                  ],
                 ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.favorite_outline_rounded,
-                  title: 'Favourite Beauticians & Services',
-                  subtitle: 'Your curated salon picks',
-                  onTap: () => context.push('/favourites'),
-                ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.auto_awesome_outlined,
-                  title: 'Saved AI Looks',
-                  subtitle: '$savedCount saved previews',
-                  onTap: () => context.push('/ai-studio/saved-looks'),
-                ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.collections_outlined,
-                  title: 'Gallery & Inspiration',
-                  subtitle: 'Explore transformations & bridal looks',
-                  onTap: () => context.push('/gallery'),
-                ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.receipt_long_outlined,
-                  title: 'Payment History',
-                  subtitle: 'Invoices & booking receipts',
-                  onTap: () => _showPaymentHistory(context, ref),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 20),
 
-          // Menu Group 2
-          Perspective3DCard(
-            enableTilt: false,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              children: [
-                _tile(
-                  icon: Icons.notifications_none_rounded,
-                  title: 'Notifications',
-                  subtitle: unread > 0 ? '$unread unread alerts' : 'All caught up',
-                  onTap: () => context.push('/notifications'),
+              Perspective3DCard(
+                enableTilt: false,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    _tile(
+                      icon: Icons.calendar_month_outlined,
+                      title: 'My Appointments',
+                      subtitle: 'Upcoming, completed & cancelled',
+                      onTap: () => context.push('/appointments'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.favorite_outline_rounded,
+                      title: 'Favourite Beauticians & Services',
+                      subtitle: 'Your curated salon picks',
+                      onTap: () => context.push('/favourites'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.auto_awesome_outlined,
+                      title: 'Saved AI Looks',
+                      subtitle: '$savedCount saved previews',
+                      onTap: () => context.push('/ai-studio/saved-looks'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.collections_outlined,
+                      title: 'Gallery & Inspiration',
+                      subtitle: 'Explore transformations & bridal looks',
+                      onTap: () => context.push('/gallery'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Payment History',
+                      subtitle: 'Invoices & booking receipts',
+                      onTap: () => _showPaymentHistory(context, ref),
+                    ),
+                  ],
                 ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.settings_outlined,
-                  title: 'Settings',
-                  subtitle: 'Theme, language, password & policies',
-                  onTap: () => context.push('/settings'),
+              ),
+              const SizedBox(height: 16),
+
+              Perspective3DCard(
+                enableTilt: false,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    _tile(
+                      icon: Icons.notifications_none_rounded,
+                      title: 'Notifications',
+                      subtitle: unread > 0 ? '$unread unread alerts' : 'All caught up',
+                      onTap: () => context.push('/notifications'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.settings_outlined,
+                      title: 'Settings',
+                      subtitle: 'Theme, language, password & policies',
+                      onTap: () => context.push('/settings'),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.help_outline_rounded,
+                      title: 'Help & Support',
+                      subtitle: ApiConfig.salonPhone,
+                      onTap: () => _showHelpDialog(context),
+                    ),
+                    const Divider(height: 1),
+                    _tile(
+                      icon: Icons.logout_rounded,
+                      title: 'Logout',
+                      color: AppColors.error,
+                      onTap: () async {
+                        await ref.read(authProvider.notifier).logout();
+                        if (context.mounted) context.go('/login');
+                      },
+                    ),
+                  ],
                 ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.help_outline_rounded,
-                  title: 'Help & Support',
-                  subtitle: ApiConfig.salonPhone,
-                  onTap: () => _showHelpDialog(context),
-                ),
-                const Divider(height: 1),
-                _tile(
-                  icon: Icons.logout_rounded,
-                  title: 'Logout',
-                  color: AppColors.roseRed,
-                  onTap: () async {
-                    await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) context.go('/login');
-                  },
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -203,10 +213,10 @@ class ProfileScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: color ?? AppColors.warmBronze),
+      leading: Icon(icon, color: color ?? AppColors.cyanAccent),
       title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
       subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12)) : null,
-      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textMuted),
       onTap: onTap,
     );
   }
@@ -217,9 +227,6 @@ class ProfileScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (_) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
@@ -240,7 +247,7 @@ class ProfileScreen extends ConsumerWidget {
                         Text('Rs. ${fmt.format(a.price)}',
                             style: const TextStyle(fontWeight: FontWeight.w700)),
                         Text(a.paymentStatus,
-                            style: const TextStyle(fontSize: 11, color: AppColors.warmBronze)),
+                            style: const TextStyle(fontSize: 11, color: AppColors.cyanAccent)),
                       ],
                     ),
                   ),
@@ -276,9 +283,6 @@ Future<void> showEditProfileSheet(BuildContext context, WidgetRef ref) async {
   await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
     builder: (ctx) => Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 28),
       child: Column(

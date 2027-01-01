@@ -18,119 +18,125 @@ class AppointmentDetailsScreen extends ConsumerWidget {
 
     if (appt == null) {
       return const Scaffold(
-        body: EmptyStateView(
-          icon: Icons.event_busy_outlined,
-          title: 'Appointment not found',
-          subtitle: 'Return to My Appointments to view your bookings.',
+        body: DarkLuxuryCanvas(
+          child: EmptyStateView(
+            icon: Icons.event_busy_outlined,
+            title: 'Appointment not found',
+            subtitle: 'Return to My Appointments to view your bookings.',
+          ),
         ),
       );
     }
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: Text(appt.bookingCode)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-        children: [
-          Perspective3DCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SalonNetworkImage(
-                  url: appt.serviceImageUrl,
-                  height: 175,
-                  width: double.infinity,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+            children: [
+              Perspective3DCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SalonNetworkImage(
+                      url: appt.serviceImageUrl,
+                      height: 175,
+                      width: double.infinity,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          StatusBadge.forStatus(appt.status.name),
-                          const Spacer(),
-                          Text(appt.bookingCode,
-                              style: const TextStyle(
-                                  color: AppColors.warmBronze, fontWeight: FontWeight.w700)),
+                          Row(
+                            children: [
+                              StatusBadge.forStatus(appt.status.name),
+                              const Spacer(),
+                              Text(appt.bookingCode,
+                                  style: const TextStyle(
+                                      color: AppColors.cyanAccent, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(appt.serviceName, style: Theme.of(context).textTheme.headlineLarge),
+                          const SizedBox(height: 14),
+                          _row('Date', DateFormat('EEEE, dd MMM yyyy').format(appt.date)),
+                          _row('Time', '${appt.timeLabel} (${appt.durationMinutes} min)'),
+                          _row('Stylist', appt.beauticianName),
+                          _row('AI Verification', appt.verificationStatus.name.toUpperCase()),
+                          if (appt.notes.isNotEmpty) _row('Notes', appt.notes),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Text(appt.serviceName, style: Theme.of(context).textTheme.headlineLarge),
-                      const SizedBox(height: 14),
-                      _row('Date', DateFormat('EEEE, dd MMM yyyy').format(appt.date)),
-                      _row('Time', '${appt.timeLabel} (${appt.durationMinutes} min)'),
-                      _row('Stylist', appt.beauticianName),
-                      _row('AI Verification', appt.verificationStatus.name.toUpperCase()),
-                      if (appt.notes.isNotEmpty) _row('Notes', appt.notes),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              GlassPanel(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Payment Details', style: Theme.of(context).textTheme.headlineMedium),
+                    const Divider(height: 22),
+                    _row('Method', appt.paymentMethod),
+                    _row('Payment Status', appt.paymentStatus),
+                    _row('Total Payable', 'Rs. ${fmt.format(appt.price)}'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              if (appt.status == AppointmentStatus.upcoming) ...[
+                LuxuryGoldButton(
+                  label: 'Reschedule Appointment',
+                  icon: Icons.event_repeat_rounded,
+                  onPressed: () => _openRescheduleSheet(context, ref, appt),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.65)),
                   ),
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Cancel Appointment?'),
+                        content: Text(
+                          'Are you sure you want to cancel ${appt.serviceName} (${appt.bookingCode})?',
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Keep')),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Confirm Cancel'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      await ref.read(appointmentsProvider.notifier).cancel(appt.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Appointment cancelled.')),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.cancel_outlined),
+                  label: const Text('Cancel Appointment'),
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(height: 16),
-
-          // Payment Details Card
-          Perspective3DCard(
-            enableTilt: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Payment Details', style: Theme.of(context).textTheme.headlineMedium),
-                const Divider(height: 22),
-                _row('Method', appt.paymentMethod),
-                _row('Payment Status', appt.paymentStatus),
-                _row('Total Payable', 'Rs. ${fmt.format(appt.price)}'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 22),
-
-          if (appt.status == AppointmentStatus.upcoming) ...[
-            LuxuryGoldButton(
-              label: 'Reschedule Appointment',
-              icon: Icons.event_repeat_rounded,
-              onPressed: () => _openRescheduleSheet(context, ref, appt),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.roseRed,
-                side: const BorderSide(color: AppColors.roseRed),
-              ),
-              onPressed: () async {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('Cancel Appointment?'),
-                    content: Text(
-                      'Are you sure you want to cancel ${appt.serviceName} (${appt.bookingCode})?',
-                    ),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep')),
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Confirm Cancel'),
-                      ),
-                    ],
-                  ),
-                );
-                if (ok == true) {
-                  await ref.read(appointmentsProvider.notifier).cancel(appt.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Appointment cancelled.')),
-                    );
-                  }
-                }
-              },
-              icon: const Icon(Icons.cancel_outlined),
-              label: const Text('Cancel Appointment'),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -153,9 +159,6 @@ class AppointmentDetailsScreen extends ConsumerWidget {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -234,7 +237,7 @@ class AppointmentDetailsScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(k, style: const TextStyle(color: AppColors.mutedBrown)),
+          Text(k, style: const TextStyle(color: AppColors.textSecondary)),
           Flexible(
             child: Text(v,
                 textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),

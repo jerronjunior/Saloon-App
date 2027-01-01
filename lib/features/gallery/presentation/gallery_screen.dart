@@ -31,86 +31,110 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
     final favIds = ref.watch(favouritesProvider).galleryIds;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('Gallery & Inspiration')),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              scrollDirection: Axis.horizontal,
-              itemCount: _cats.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final c = _cats[i];
-                final active = _selectedCat == c;
-                return ChoiceChip(
-                  label: Text(c),
-                  selected: active,
-                  selectedColor: AppColors.darkCharcoal,
-                  labelStyle: TextStyle(color: active ? Colors.white : null, fontSize: 12.5),
-                  onSelected: (_) => setState(() => _selectedCat = c),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: FutureBuilder<List<GalleryPhoto>>(
-              future: ref.read(galleryRepositoryProvider).getGalleryPhotos(category: _selectedCat),
-              builder: (context, snap) {
-                if (!snap.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.champagneGold),
-                  );
-                }
-                final photos = snap.data!;
-                // True 2-column Masonry layout splitting even/odd items naturally
-                final leftCol = <GalleryPhoto>[];
-                final rightCol = <GalleryPhoto>[];
-                for (int i = 0; i < photos.length; i++) {
-                  (i.isEven ? leftCol : rightCol).add(photos[i]);
-                }
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 44,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _cats.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) {
+                    final c = _cats[i];
+                    final active = _selectedCat == c;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedCat = c),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          gradient: active ? AppColors.primaryGradient : null,
+                          color: active ? null : AppColors.elevatedSurface.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active ? Colors.white.withValues(alpha: 0.2) : AppColors.border,
+                          ),
+                        ),
+                        child: Text(
+                          c,
+                          style: TextStyle(
+                            color: active ? Colors.white : AppColors.textSecondary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: FutureBuilder<List<GalleryPhoto>>(
+                  future:
+                      ref.read(galleryRepositoryProvider).getGalleryPhotos(category: _selectedCat),
+                  builder: (context, snap) {
+                    if (!snap.hasData) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: AppColors.primaryPurple),
+                      );
+                    }
+                    final photos = snap.data!;
+                    final leftCol = <GalleryPhoto>[];
+                    final rightCol = <GalleryPhoto>[];
+                    for (int i = 0; i < photos.length; i++) {
+                      (i.isEven ? leftCol : rightCol).add(photos[i]);
+                    }
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          children: leftCol
-                              .map((p) => _GalleryTile(
-                                    photo: p,
-                                    isFav: favIds.contains(p.id),
-                                    onFav: () =>
-                                        ref.read(favouritesProvider.notifier).toggleGallery(p.id),
-                                    onOpen: () => _openFullScreen(context, p),
-                                  ))
-                              .toList(),
-                        ),
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: leftCol
+                                  .map((p) => _GalleryTile(
+                                        photo: p,
+                                        isFav: favIds.contains(p.id),
+                                        onFav: () => ref
+                                            .read(favouritesProvider.notifier)
+                                            .toggleGallery(p.id),
+                                        onOpen: () => _openFullScreen(context, p),
+                                      ))
+                                  .toList(),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              children: rightCol
+                                  .map((p) => _GalleryTile(
+                                        photo: p,
+                                        isFav: favIds.contains(p.id),
+                                        onFav: () => ref
+                                            .read(favouritesProvider.notifier)
+                                            .toggleGallery(p.id),
+                                        onOpen: () => _openFullScreen(context, p),
+                                      ))
+                                  .toList(),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          children: rightCol
-                              .map((p) => _GalleryTile(
-                                    photo: p,
-                                    isFav: favIds.contains(p.id),
-                                    onFav: () =>
-                                        ref.read(favouritesProvider.notifier).toggleGallery(p.id),
-                                    onOpen: () => _openFullScreen(context, p),
-                                  ))
-                              .toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -118,9 +142,9 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
   void _openFullScreen(BuildContext context, GalleryPhoto photo) {
     showDialog(
       context: context,
-      barrierColor: Colors.black87,
+      barrierColor: AppColors.deepBackground.withValues(alpha: 0.94),
       builder: (ctx) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.deepBackground,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -138,7 +162,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                     Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: Colors.black54,
+                          backgroundColor: AppColors.elevatedSurface.withValues(alpha: 0.8),
                           child: IconButton(
                             icon: const Icon(Icons.close_rounded, color: Colors.white),
                             onPressed: () => Navigator.pop(ctx),
@@ -146,7 +170,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                         ),
                         const Spacer(),
                         CircleAvatar(
-                          backgroundColor: Colors.black54,
+                          backgroundColor: AppColors.elevatedSurface.withValues(alpha: 0.8),
                           child: IconButton(
                             icon: const Icon(Icons.share_outlined, color: Colors.white),
                             onPressed: () {
@@ -160,7 +184,6 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                       ],
                     ),
                     GlassPanel(
-                      tint: AppColors.darkCharcoal.withValues(alpha: 0.78),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -173,7 +196,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                           ),
                           Text(
                             '${photo.category} · Styled by ${photo.stylistName}',
-                            style: const TextStyle(color: AppColors.softBeige, fontSize: 12.5),
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
                           ),
                           const SizedBox(height: 14),
                           LuxuryGoldButton(
@@ -217,7 +240,7 @@ class _GalleryTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Perspective3DCard(
         padding: EdgeInsets.zero,
-        borderRadius: 20,
+        borderRadius: 18,
         onTap: onOpen,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +251,7 @@ class _GalleryTile extends StatelessWidget {
                   aspectRatio: photo.aspectRatio,
                   child: SalonNetworkImage(
                     url: photo.imageUrl,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
                   ),
                 ),
                 Positioned(
@@ -238,11 +261,11 @@ class _GalleryTile extends StatelessWidget {
                     onTap: onFav,
                     child: CircleAvatar(
                       radius: 16,
-                      backgroundColor: Colors.white.withValues(alpha: 0.88),
+                      backgroundColor: AppColors.deepBackground.withValues(alpha: 0.72),
                       child: Icon(
                         isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                         size: 16,
-                        color: isFav ? AppColors.roseRed : AppColors.darkCharcoal,
+                        color: isFav ? AppColors.error : Colors.white,
                       ),
                     ),
                   ),
@@ -262,7 +285,7 @@ class _GalleryTile extends StatelessWidget {
                   ),
                   Text(
                     photo.stylistName,
-                    style: const TextStyle(fontSize: 11, color: AppColors.mutedBrown),
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],
               ),

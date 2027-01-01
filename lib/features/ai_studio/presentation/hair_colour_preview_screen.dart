@@ -23,7 +23,7 @@ class _HairColourPreviewScreenState extends ConsumerState<HairColourPreviewScree
     (name: 'Blonde', color: Color(0xFFD9B675)),
     (name: 'Burgundy', color: Color(0xFF6D2337)),
     (name: 'Ash Grey', color: Color(0xFF8C8F94)),
-    (name: 'Rose Gold', color: Color(0xFFC88A82)),
+    (name: 'Violet Tint', color: AppColors.electricViolet),
   ];
 
   String _colourName = 'Blonde';
@@ -62,124 +62,131 @@ class _HairColourPreviewScreenState extends ConsumerState<HairColourPreviewScree
         : SalonNetworkImage(url: SalonMockData.defaultCustomer.avatarUrl, fit: BoxFit.cover);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('AI Hair Colour Preview')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-        children: [
-          if (_preview != null) ...[
-            BeforeAfterComparisonSlider(
-              before: beforeWidget,
-              after: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                  _colourValue.withValues(alpha: 0.24),
-                  BlendMode.softLight,
-                ),
-                child: SalonNetworkImage(url: _preview!.afterImageUrl, fit: BoxFit.cover),
-              ),
-              afterLabel: _preview!.styleLabel.toUpperCase(),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      ref.read(savedLooksProvider.notifier).saveLook(_preview!);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Colour preview saved!')),
-                      );
-                    },
-                    icon: const Icon(Icons.favorite_outline_rounded),
-                    label: const Text('Save Look'),
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+            children: [
+              if (_preview != null) ...[
+                BeforeAfterComparisonSlider(
+                  before: beforeWidget,
+                  after: ColorFiltered(
+                    colorFilter: ColorFilter.mode(
+                      _colourValue.withValues(alpha: 0.24),
+                      BlendMode.softLight,
+                    ),
+                    child: SalonNetworkImage(url: _preview!.afterImageUrl, fit: BoxFit.cover),
                   ),
+                  afterLabel: _preview!.styleLabel.toUpperCase(),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: LuxuryGoldButton(
-                    label: 'Book This Look',
-                    icon: Icons.calendar_today_rounded,
-                    onPressed: () =>
-                        context.go('/booking?serviceId=${_preview!.suggestedServiceId}'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ] else ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: SizedBox(height: 220, child: beforeWidget),
-            ),
-            const SizedBox(height: 14),
-          ],
-          OutlinedButton.icon(
-            onPressed: () async {
-              final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
-              if (x != null) setState(() => _selfiePath = x.path);
-            },
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Choose Selfie Photo'),
-          ),
-          const SizedBox(height: 20),
-          Text('Select Hair Colour Shade', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: _presets.map((p) {
-              final selected = _colourName == p.name;
-              return GestureDetector(
-                onTap: () => setState(() {
-                  _colourName = p.name;
-                  _colourValue = p.color;
-                }),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: p.color,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: selected ? AppColors.champagneGold : Colors.white,
-                          width: selected ? 3.5 : 2,
-                        ),
-                        boxShadow: selected ? AppColors.goldGlowShadow : null,
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          ref.read(savedLooksProvider.notifier).saveLook(_preview!);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Colour preview saved!')),
+                          );
+                        },
+                        icon: const Icon(Icons.favorite_outline_rounded),
+                        label: const Text('Save Look'),
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      p.name,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: LuxuryGoldButton(
+                        label: 'Book This Look',
+                        icon: Icons.calendar_today_rounded,
+                        onPressed: () =>
+                            context.go('/booking?serviceId=${_preview!.suggestedServiceId}'),
                       ),
                     ),
                   ],
                 ),
-              );
-            }).toList(),
+                const SizedBox(height: 20),
+              ] else ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(22),
+                  child: SizedBox(height: 220, child: beforeWidget),
+                ),
+                const SizedBox(height: 14),
+              ],
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final x =
+                      await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
+                  if (x != null) setState(() => _selfiePath = x.path);
+                },
+                icon: const Icon(Icons.photo_library_outlined),
+                label: const Text('Choose Selfie Photo'),
+              ),
+              const SizedBox(height: 20),
+              Text('Select Hair Colour Shade', style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: _presets.map((p) {
+                  final selected = _colourName == p.name;
+                  return GestureDetector(
+                    onTap: () => setState(() {
+                      _colourName = p.name;
+                      _colourValue = p.color;
+                    }),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: p.color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected ? AppColors.cyanAccent : AppColors.border,
+                              width: selected ? 3.5 : 1.5,
+                            ),
+                            boxShadow: selected ? AppColors.cyanGlowShadow : null,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          p.name,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected ? AppColors.cyanAccent : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+              TextField(
+                controller: _customCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Custom Colour Shade (optional)',
+                  hintText: 'e.g. Caramel Balayage or Midnight Indigo',
+                  prefixIcon: Icon(Icons.colorize_rounded),
+                ),
+              ),
+              const SizedBox(height: 20),
+              LuxuryGoldButton(
+                label: 'Generate Colour Preview',
+                icon: Icons.palette_outlined,
+                loading: _generating,
+                onPressed: _generate,
+              ),
+            ],
           ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _customCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Custom Colour Shade (optional)',
-              hintText: 'e.g. Caramel Balayage or Espresso Gloss',
-              prefixIcon: Icon(Icons.colorize_rounded),
-            ),
-          ),
-          const SizedBox(height: 20),
-          LuxuryGoldButton(
-            label: 'Generate Colour Preview',
-            icon: Icons.palette_outlined,
-            loading: _generating,
-            onPressed: _generate,
-          ),
-        ],
+        ),
       ),
     );
   }

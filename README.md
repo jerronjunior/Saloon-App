@@ -4,11 +4,11 @@ A luxury, 3D-inspired, richly animated **Flutter Customer Mobile Application** c
 
 ---
 
-## Visual Design System
+## Visual Design System — Dark Luxury Gradient Style
 
-- **Palette**: Warm Ivory (`#FAF7F2`), Soft Beige (`#EDE4D8`), Champagne Gold (`#C8A46B`), Warm Bronze (`#A98255`), Dark Charcoal (`#292521`), Muted Brown (`#82766A`), Pure White (`#FFFFFF`) — plus **Noir Luxury Dark Theme**.
-- **Typography**: `Playfair Display` for luxury display & editorial headings paired with `Inter` for clean UI copy.
-- **3D & Motion**: Interactive `Matrix4` perspective-tilt cards (`Perspective3DCard`), frosted `BackdropFilter` glassmorphism panels (`GlassPanel`), parallax layered hero card, ambient depth painters, pulsing 3D floating AI Assistant orb, animated laser-scan AI verification overlay, Hero image transitions, before/after comparison slider, and booking confirmation confetti.
+- **Palette**: Deep Background (`#080B1A`), Secondary Background (`#10152B`), Card Background (`#151B35`), Elevated Surface (`#1B2342`), Primary Purple (`#7657FF`), Electric Violet (`#925CFF`), Royal Blue (`#4169FF`), Soft Indigo (`#5965D8`), Cyan Accent (`#48C6EF`), White (`#FFFFFF`), Secondary Text (`#A7AEC8`), Muted Text (`#747D9E`), Success (`#35D6A0`), Warning (`#FFB84D`), Error (`#FF5F7E`), Border (`#293252`).
+- **Typography**: `Plus Jakarta Sans` bold geometric headings paired with `Inter` for clean UI copy & metadata.
+- **3D, Gradients & Glassmorphism**: Multi-stop purple/blue/indigo/cyan gradients (`primaryGradient`, `purpleGlowGradient`, `darkBackgroundGradient`, `cardGradient`, `accentGradient`), frosted `BackdropFilter` glass panels (`rgba(25, 32, 65, 0.72)`, `blur(20px)`, `1px solid rgba(255,255,255,0.09)`), radial purple/blue ambient glow canvas (`DarkLuxuryCanvas`), interactive `Matrix4` perspective-tilt cards, glowing floating AI Assistant orb, animated cyan/violet laser-scan AI verification overlay, and booking confirmation confetti.
 
 ---
 

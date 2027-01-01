@@ -86,6 +86,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
     }
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(_stepHeaders[draft.stepIndex]),
         leading: draft.stepIndex > 0
@@ -98,62 +99,67 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           if (draft.stepIndex > 0)
             TextButton(
               onPressed: ctrl.reset,
-              child: const Text('Reset', style: TextStyle(color: AppColors.warmBronze)),
+              child: const Text('Reset', style: TextStyle(color: AppColors.cyanAccent)),
             ),
         ],
       ),
-      body: Column(
-        children: [
-          // Animated Luxury Progress Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: Column(
-              children: [
-                Row(
-                  children: List.generate(7, (i) {
-                    final done = i <= draft.stepIndex;
-                    return Expanded(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        height: 5,
-                        margin: const EdgeInsets.symmetric(horizontal: 2.5),
+      body: DarkLuxuryCanvas(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: List.generate(7, (i) {
+                        final done = i <= draft.stepIndex;
+                        return Expanded(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            height: 5,
+                            margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(99),
+                              gradient: done ? AppColors.primaryGradient : null,
+                              color: done ? null : AppColors.border,
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    if (draft.error != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(99),
-                          color: done ? AppColors.champagneGold : AppColors.hairlineBeige,
+                          color: AppColors.error.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                        ),
+                        child: Text(
+                          draft.error!,
+                          style: const TextStyle(color: AppColors.error, fontSize: 13),
                         ),
                       ),
-                    );
-                  }),
+                    ],
+                  ],
                 ),
-                if (draft.error != null) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.roseRed.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      draft.error!,
-                      style: const TextStyle(color: AppColors.roseRed, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
-              child: KeyedSubtree(
-                key: ValueKey('booking-step-${draft.stepIndex}'),
-                child: _buildStep(context, draft, ctrl),
               ),
-            ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  child: KeyedSubtree(
+                    key: ValueKey('booking-step-${draft.stepIndex}'),
+                    child: _buildStep(context, draft, ctrl),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -162,7 +168,6 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
     final fmt = NumberFormat('#,##0');
 
     switch (draft.stepIndex) {
-      // STEP 1: SERVICE SELECTION
       case 0:
         final services = ref.watch(_bookingServicesProvider).valueOrNull ?? [];
         return ListView.separated(
@@ -173,7 +178,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
             final s = services[i];
             final active = draft.service?.id == s.id;
             return Perspective3DCard(
-              border: active ? Border.all(color: AppColors.champagneGold, width: 2) : null,
+              border: active ? Border.all(color: AppColors.primaryPurple, width: 1.8) : null,
               padding: const EdgeInsets.all(12),
               onTap: () => ctrl.selectService(s),
               child: Row(
@@ -182,7 +187,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                     url: s.imageUrl,
                     width: 68,
                     height: 68,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -194,7 +199,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.warmBronze,
+                            color: AppColors.cyanAccent,
                           ),
                         ),
                         Text(s.name, style: Theme.of(context).textTheme.titleMedium),
@@ -205,14 +210,13 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.warmBronze),
+                  const Icon(Icons.chevron_right_rounded, color: AppColors.cyanAccent),
                 ],
               ),
             );
           },
         );
 
-      // STEP 2: BEAUTICIAN SELECTION
       case 1:
         final all = ref.watch(_bookingBeauticiansProvider).valueOrNull ?? [];
         final eligible = draft.service == null
@@ -223,17 +227,18 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
           children: [
             Perspective3DCard(
-              gradient: AppColors.darkCharcoalGradient,
+              gradient: AppColors.primaryGradient,
+              elevatedGlow: true,
               onTap: () => ctrl.selectBeautician(null, any: true),
-              child: const Row(
+              child: Row(
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: AppColors.champagneGold,
-                    child: Icon(Icons.auto_awesome_rounded, color: Colors.white),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    child: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
                   ),
-                  SizedBox(width: 14),
-                  Expanded(
+                  const SizedBox(width: 14),
+                  const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -244,12 +249,12 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                         ),
                         Text(
                           'Earliest open slot across our eligible specialists',
-                          style: TextStyle(color: AppColors.softBeige, fontSize: 12),
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: AppColors.luminousGold),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
                 ],
               ),
             ),
@@ -259,7 +264,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Perspective3DCard(
                   border: draft.beautician?.id == b.id
-                      ? Border.all(color: AppColors.champagneGold, width: 2)
+                      ? Border.all(color: AppColors.primaryPurple, width: 1.8)
                       : null,
                   onTap: () => ctrl.selectBeautician(b),
                   child: Row(
@@ -273,13 +278,11 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(b.name, style: Theme.of(context).textTheme.titleMedium),
-                            Text(b.specialization,
-                                style: Theme.of(context).textTheme.bodyMedium),
+                            Text(b.specialization, style: Theme.of(context).textTheme.bodyMedium),
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(Icons.star_rounded,
-                                    size: 15, color: AppColors.champagneGold),
+                                const Icon(Icons.star_rounded, size: 15, color: AppColors.warning),
                                 Text(' ${b.rating} · ${b.experienceYears} yrs',
                                     style: const TextStyle(fontSize: 12)),
                               ],
@@ -296,13 +299,11 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           ],
         );
 
-      // STEP 3: DATE SELECTION (TableCalendar)
       case 2:
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
           children: [
-            Perspective3DCard(
-              enableTilt: false,
+            GlassPanel(
               padding: const EdgeInsets.all(10),
               child: TableCalendar(
                 firstDay: DateTime.now(),
@@ -316,15 +317,15 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                 ),
                 calendarStyle: CalendarStyle(
                   selectedDecoration: const BoxDecoration(
-                    color: AppColors.champagneGold,
+                    gradient: AppColors.primaryGradient,
                     shape: BoxShape.circle,
                   ),
                   todayDecoration: BoxDecoration(
-                    color: AppColors.champagneGold.withValues(alpha: 0.25),
+                    color: AppColors.primaryPurple.withValues(alpha: 0.25),
                     shape: BoxShape.circle,
                   ),
                   todayTextStyle: const TextStyle(
-                    color: AppColors.darkCharcoal,
+                    color: AppColors.cyanAccent,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -336,7 +337,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  const Icon(Icons.schedule_rounded, color: AppColors.warmBronze),
+                  const Icon(Icons.schedule_rounded, color: AppColors.cyanAccent),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -356,7 +357,6 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           ],
         );
 
-      // STEP 4 & 5: TIME SLOT SELECTION
       case 3:
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
@@ -375,7 +375,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(color: AppColors.champagneGold),
+                  child: CircularProgressIndicator(color: AppColors.primaryPurple),
                 ),
               )
             else
@@ -398,18 +398,17 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                       duration: const Duration(milliseconds: 220),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: selected ? AppColors.champagneGradient : null,
+                        gradient: selected ? AppColors.primaryGradient : null,
                         color: !slot.isAvailable
-                            ? AppColors.softBeige.withValues(alpha: 0.45)
-                            : (selected ? null : Theme.of(context).cardColor),
+                            ? AppColors.secondaryBackground.withValues(alpha: 0.6)
+                            : (selected ? null : AppColors.elevatedSurface.withValues(alpha: 0.7)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: selected
-                              ? AppColors.champagneGold
-                              : (slot.isAvailable
-                                  ? AppColors.hairlineBeige
-                                  : Colors.transparent),
+                              ? Colors.white.withValues(alpha: 0.25)
+                              : (slot.isAvailable ? AppColors.border : Colors.transparent),
                         ),
+                        boxShadow: selected ? AppColors.primaryGlowShadow : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -422,7 +421,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                               decoration: slot.isAvailable ? null : TextDecoration.lineThrough,
                               color: selected
                                   ? Colors.white
-                                  : (slot.isAvailable ? null : AppColors.mutedBrown),
+                                  : (slot.isAvailable ? null : AppColors.textMuted),
                             ),
                           ),
                           if (!slot.isAvailable && slot.reason != null)
@@ -430,7 +429,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                               slot.reason!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 9, color: AppColors.mutedBrown),
+                              style: const TextStyle(fontSize: 9, color: AppColors.textMuted),
                             ),
                         ],
                       ),
@@ -447,19 +446,17 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           ],
         );
 
-      // STEP 6: IMAGE UPLOAD
       case 4:
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
           children: [
-            Perspective3DCard(
-              enableTilt: false,
+            GlassPanel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.verified_user_outlined, color: AppColors.warmBronze),
+                      Icon(Icons.verified_user_outlined, color: AppColors.cyanAccent),
                       SizedBox(width: 8),
                       Text('Customer Photo Verification',
                           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -478,7 +475,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(22),
                     child: draft.localImagePath != null
                         ? Image.file(
                             File(draft.localImagePath!),
@@ -496,7 +493,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                     right: 12,
                     top: 12,
                     child: CircleAvatar(
-                      backgroundColor: AppColors.darkCharcoal.withValues(alpha: 0.78),
+                      backgroundColor: AppColors.deepBackground.withValues(alpha: 0.78),
                       child: IconButton(
                         icon: const Icon(Icons.close_rounded, color: Colors.white),
                         onPressed: ctrl.removePhoto,
@@ -541,7 +538,6 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
               label: const Text('Use Demo Portrait Photo'),
             ),
             const SizedBox(height: 18),
-            // Deterministic Demo Scenario selector (transparent, never random!)
             Perspective3DCard(
               enableTilt: false,
               padding: const EdgeInsets.all(14),
@@ -554,7 +550,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
-                      color: AppColors.warmBronze,
+                      color: AppColors.cyanAccent,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -595,7 +591,6 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           ],
         );
 
-      // STEP 7: ANIMATED AI VERIFICATION SCREEN
       case 5:
         return AiVerificationStepView(
           draft: draft,
@@ -603,14 +598,13 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
           onContinue: () => ctrl.goToStep(6),
         );
 
-      // STEP 8 & 9: BOOKING SUMMARY & CONFIRMATION
       case 6:
       default:
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 120),
           children: [
-            Perspective3DCard(
-              enableTilt: false,
+            GlassPanel(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -624,7 +618,8 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                         : (draft.beautician?.name ?? '-'),
                   ),
                   _row('Date', DateFormat('EEE, dd MMM yyyy').format(draft.selectedDate)),
-                  _row('Time', '${draft.selectedSlot?.time} (${draft.service?.durationMinutes} min)'),
+                  _row(
+                      'Time', '${draft.selectedSlot?.time} (${draft.service?.durationMinutes} min)'),
                   _row(
                     'Photo Verification',
                     draft.verificationResult?.headline ?? 'APPROVED',
@@ -639,7 +634,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                         style: Theme.of(context)
                             .textTheme
                             .headlineMedium
-                            ?.copyWith(color: AppColors.warmBronze),
+                            ?.copyWith(color: AppColors.cyanAccent),
                       ),
                     ],
                   ),
@@ -661,7 +656,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
                   ].map(
                     (method) => RadioListTile<String>(
                       contentPadding: EdgeInsets.zero,
-                      activeColor: AppColors.champagneGold,
+                      activeColor: AppColors.primaryPurple,
                       value: method,
                       groupValue: draft.paymentMethod,
                       title: Text(method, style: const TextStyle(fontSize: 14)),
@@ -699,7 +694,7 @@ class _BookingFlowScreenState extends ConsumerState<BookingFlowScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(k, style: const TextStyle(color: AppColors.mutedBrown)),
+          Text(k, style: const TextStyle(color: AppColors.textSecondary)),
           Flexible(
             child: Text(v,
                 textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600)),

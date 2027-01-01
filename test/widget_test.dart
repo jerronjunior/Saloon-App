@@ -100,12 +100,12 @@ void main() {
   });
 
   group('Widget Rendering & Theme Verification', () {
-    testWidgets('LoginScreen renders cleanly in Light Warm Ivory theme without overflow',
+    testWidgets('LoginScreen renders cleanly in Dark Luxury Gradient theme without overflow',
         (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            theme: AppTheme.lightTheme,
+            theme: AppTheme.darkTheme,
             home: const LoginScreen(),
           ),
         ),
@@ -115,7 +115,7 @@ void main() {
       expect(find.text('Sign In'), findsOneWidget);
     });
 
-    testWidgets('BookingFlowScreen renders cleanly in Dark Noir theme', (tester) async {
+    testWidgets('BookingFlowScreen renders cleanly in Dark Luxury theme', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
